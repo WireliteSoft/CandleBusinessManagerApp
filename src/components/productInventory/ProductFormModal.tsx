@@ -55,7 +55,7 @@ export default function ProductFormModal({
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Product Type</label>
               <select value={formData.product_type} onChange={(e) => setFormData({ ...formData, product_type: e.target.value as Product['product_type'] })} className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white">
-                <option value="physical">Physical candle/product</option><option value="sample">Sample pack</option><option value="bundle">Bundle or collection</option><option value="custom">Custom-made product</option><option value="subscription">Subscription</option><option value="gift_card">Gift card</option><option value="service">Service or booking</option>
+                <option value="physical">Physical candle/product</option><option value="sample">Sample pack</option><option value="bundle">Bundle or collection</option><option value="custom">Custom-made product</option><option value="subscription">Subscription</option><option value="service">Service or booking</option>
               </select>
             </div>
             <div>

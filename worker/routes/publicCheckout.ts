@@ -10,8 +10,7 @@ import {
   reservationExpiry,
 } from '../lib/storeCheckout';
 
-const GIFT_CARD_VALUES = Array.from({ length: 100 }, (_, index) => (index + 1) * 5);
-const GIFT_CARD_ID = /^system-gift-card-(?:[1-9]\d{0,2})$/;
+const GIFT_CARD_VALUES = [5, 10, 25, 50, 75, 100, 125, 150, 175, 200, 225, 250, 275, 300];
 const US_COUNTRIES = new Set(['united states', 'us', 'usa']);
 const LABEL_STYLES = new Set(['classic', 'minimal', 'celebration']);
 const LABEL_APPROVAL = new Set(['pending_review', 'approved', 'changes_requested']);
@@ -614,7 +613,7 @@ export async function handlePublicCheckoutRequest(request: Request, db: D1Databa
       if (item.customization) customizationByProduct.set(item.product_id, item.customization);
     }
     const productIds = [...quantityByProduct.keys()];
-    if (productIds.some((id) => !selectedProductIds.has(id) && !GIFT_CARD_ID.test(id))) {
+    if (productIds.some((id) => !selectedProductIds.has(id))) {
       return json({ error: 'One or more items are no longer available in this storefront' }, { status: 400 });
     }
 

@@ -47,7 +47,9 @@ export default function ProductInventory({ readOnly = false }: Props) {
     // Keep local favorite IDs in sync with current inventory.
     setFavoriteProductIds((prev) => {
       if (prev.length === 0) return prev;
-      const currentIds = new Set(products.map((product) => product.id));
+      const currentIds = new Set(
+        products.filter((product) => product.product_type !== 'gift_card').map((product) => product.id)
+      );
       const next = prev.filter((id) => currentIds.has(id));
       return next.length === prev.length ? prev : next;
     });
@@ -187,12 +189,17 @@ export default function ProductInventory({ readOnly = false }: Props) {
     });
   }
 
+  // Gift cards are storefront-only balances, not stocked inventory.
+  const inventoryProducts = useMemo(
+    () => products.filter((product) => product.product_type !== 'gift_card'),
+    [products]
+  );
   const profitStats = useMemo(() => {
-    const inventoryCogs = products.reduce(
+    const inventoryCogs = inventoryProducts.reduce(
       (sum, product) => sum + product.cost_per_unit * product.quantity_in_stock,
       0
     );
-    const potentialRevenue = products.reduce(
+    const potentialRevenue = inventoryProducts.reduce(
       (sum, product) => sum + product.price * product.quantity_in_stock,
       0
     );
@@ -206,14 +213,14 @@ export default function ProductInventory({ readOnly = false }: Props) {
       potentialGrossProfit,
       avgMarginPercent,
     };
-  }, [products]);
+  }, [inventoryProducts]);
   const favoriteIdSet = useMemo(() => new Set(favoriteProductIds), [favoriteProductIds]);
   const filteredProducts = useMemo(() => {
     if (inventoryCategory === 'favorites') {
-      return products.filter((product) => favoriteIdSet.has(product.id));
+      return inventoryProducts.filter((product) => favoriteIdSet.has(product.id));
     }
-    return products;
-  }, [favoriteIdSet, inventoryCategory, products]);
+    return inventoryProducts;
+  }, [favoriteIdSet, inventoryCategory, inventoryProducts]);
 
   if (loading) {
     return <div className="text-center py-8">Loading products...</div>;
@@ -361,7 +368,7 @@ export default function ProductInventory({ readOnly = false }: Props) {
         />
       )}
 
-      {products.length === 0 && (
+      {inventoryProducts.length === 0 && (
         <div className="text-center py-12 text-gray-500">
           No products yet. Click "Add Product" to get started.
         </div>

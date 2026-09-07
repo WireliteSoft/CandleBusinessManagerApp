@@ -1,6 +1,6 @@
 import { createD1Repository } from '../lib/d1';
 
-const GIFT_CARD_VALUES = Array.from({ length: 100 }, (_, index) => (index + 1) * 5);
+const GIFT_CARD_VALUES = [5, 10, 25, 50, 75, 100, 125, 150, 175, 200, 225, 250, 275, 300];
 
 function json(body: unknown, init: ResponseInit = {}) {
   const headers = new Headers(init.headers);
@@ -73,7 +73,6 @@ async function ensureGiftCardProducts(db: D1Database, accountId: string) {
 
 async function findStoreProducts(repository: ReturnType<typeof createD1Repository>, accountId: string, ids: string[]) {
   const products: Record<string, unknown>[] = [];
-  // D1 has a bound-parameter limit, so the 100 standard gift cards cannot share one IN query.
   for (let start = 0; start < ids.length; start += 99) {
     const chunk = ids.slice(start, start + 99);
     products.push(...await repository.all<Record<string, unknown>>(
